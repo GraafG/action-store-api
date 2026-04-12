@@ -40,92 +40,172 @@ EXPLORER_HTML = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Action API — GraphQL Explorer</title>
+<title>ACTION // API EXPLORER</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=DM+Sans:wght@400;500;700&family=Bebas+Neue&display=swap" rel="stylesheet">
 <style>
   :root {
-    --action-red: #e63e11;
-    --action-dark: #1a1a2e;
-    --bg: #0f0f1a;
-    --surface: #1a1a2e;
-    --surface2: #252540;
-    --border: #333355;
-    --text: #e0e0f0;
-    --text-dim: #8888aa;
-    --green: #4ec9b0;
-    --blue: #569cd6;
-    --yellow: #dcdcaa;
-    --orange: #ce9178;
-    --purple: #c586c0;
+    --red: #e63e11;
+    --red-glow: #ff5a2e;
+    --black: #0a0a0a;
+    --dark: #111111;
+    --panel: #161616;
+    --panel-raised: #1c1c1c;
+    --border: #2a2a2a;
+    --border-hot: #3a1a14;
+    --text: #d4d4d4;
+    --text-dim: #666;
+    --text-bright: #f0f0f0;
+    --green: #22c55e;
+    --green-dim: #15803d;
+    --amber: #f59e0b;
+    --blue: #60a5fa;
+    --mono: 'JetBrains Mono', 'Cascadia Code', monospace;
+    --sans: 'DM Sans', system-ui, sans-serif;
+    --display: 'Bebas Neue', sans-serif;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; }
+  body {
+    font-family: var(--sans); background: var(--black); color: var(--text);
+    height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+  }
+  /* Grain overlay */
+  body::after {
+    content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 9999;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
 
-  /* Header */
-  .header { background: var(--surface); border-bottom: 2px solid var(--action-red); padding: 10px 20px; display: flex; align-items: center; gap: 16px; flex-shrink: 0; }
-  .header h1 { font-size: 18px; color: var(--action-red); font-weight: 700; }
-  .header .subtitle { color: var(--text-dim); font-size: 13px; }
-  .header .status { margin-left: auto; font-size: 12px; padding: 4px 10px; border-radius: 12px; }
-  .header .status.ok { background: #1a3a2a; color: var(--green); }
-  .header .status.err { background: #3a1a1a; color: #ff6666; }
+  /* ── HEADER ── */
+  .header {
+    background: var(--dark); padding: 0 24px; height: 52px;
+    display: flex; align-items: center; gap: 16px;
+    border-bottom: 1px solid var(--border);
+    position: relative; z-index: 10;
+  }
+  .header::before {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+    height: 2px; background: linear-gradient(90deg, var(--red) 0%, transparent 60%);
+  }
+  .logo {
+    font-family: var(--display); font-size: 26px; letter-spacing: 3px;
+    color: var(--red); line-height: 1;
+  }
+  .logo span { color: var(--text-dim); font-size: 14px; letter-spacing: 1px; margin-left: 8px; }
+  .status-pill {
+    margin-left: auto; font-family: var(--mono); font-size: 11px;
+    padding: 4px 12px; border-radius: 2px; letter-spacing: 0.5px;
+  }
+  .status-pill.off { background: var(--border); color: var(--text-dim); }
+  .status-pill.on { background: var(--green-dim); color: var(--green); }
 
-  /* Login bar */
-  .login-bar { background: var(--surface); padding: 10px 20px; display: flex; gap: 10px; align-items: center; border-bottom: 1px solid var(--border); flex-shrink: 0; }
-  .login-bar input { background: var(--surface2); border: 1px solid var(--border); color: var(--text); padding: 6px 12px; border-radius: 6px; font-size: 13px; }
-  .login-bar input[type=email] { width: 240px; }
-  .login-bar input[type=password] { width: 180px; }
-  .login-bar button { background: var(--action-red); color: white; border: none; padding: 6px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; }
-  .login-bar button:hover { filter: brightness(1.15); }
-  .login-bar .token-info { color: var(--text-dim); font-size: 12px; margin-left: 8px; }
+  /* ── LOGIN BAR ── */
+  .login-bar {
+    background: var(--dark); padding: 8px 24px;
+    display: flex; gap: 8px; align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .login-bar input {
+    background: var(--panel); border: 1px solid var(--border); color: var(--text);
+    padding: 7px 14px; font-family: var(--mono); font-size: 12px;
+    border-radius: 2px; outline: none; transition: border-color 0.2s;
+  }
+  .login-bar input:focus { border-color: var(--red); }
+  .login-bar input::placeholder { color: var(--text-dim); }
+  .login-bar input[type=email] { width: 260px; }
+  .login-bar input[type=password] { width: 200px; }
+  .btn-login {
+    background: var(--red); color: white; border: none;
+    padding: 7px 20px; font-family: var(--sans); font-size: 12px;
+    font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
+    cursor: pointer; border-radius: 2px; transition: all 0.15s;
+  }
+  .btn-login:hover { background: var(--red-glow); transform: translateY(-1px); }
+  .login-msg { font-family: var(--mono); font-size: 11px; color: var(--text-dim); margin-left: 8px; }
 
-  /* Main layout */
+  /* ── MAIN LAYOUT ── */
   .main { display: flex; flex: 1; min-height: 0; }
 
-  /* Sidebar */
-  .sidebar { width: 260px; background: var(--surface); border-right: 1px solid var(--border); overflow-y: auto; flex-shrink: 0; }
-  .sidebar h3 { padding: 12px 16px 6px; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-dim); }
-  .sidebar .query-item { padding: 7px 16px; cursor: pointer; font-size: 13px; color: var(--text); border-left: 3px solid transparent; }
-  .sidebar .query-item:hover { background: var(--surface2); border-left-color: var(--action-red); }
-  .sidebar .query-item.active { background: var(--surface2); border-left-color: var(--action-red); color: var(--action-red); }
-  .sidebar .query-item .badge { font-size: 10px; padding: 1px 6px; border-radius: 8px; margin-left: 6px; font-weight: 600; }
-  .sidebar .query-item .badge.q { background: #1a3040; color: var(--blue); }
-  .sidebar .query-item .badge.m { background: #3a1a30; color: var(--purple); }
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 240px; background: var(--dark); border-right: 1px solid var(--border);
+    overflow-y: auto; flex-shrink: 0;
+  }
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border); }
+  .sidebar h3 {
+    font-family: var(--display); font-size: 13px; letter-spacing: 2px;
+    color: var(--text-dim); padding: 16px 16px 6px; text-transform: uppercase;
+  }
+  .qi {
+    padding: 8px 16px; cursor: pointer; font-family: var(--mono); font-size: 12px;
+    color: var(--text-dim); border-left: 2px solid transparent;
+    transition: all 0.1s; display: flex; align-items: center; gap: 8px;
+  }
+  .qi:hover { background: var(--panel); color: var(--text); border-left-color: var(--border); }
+  .qi.active { background: var(--panel-raised); color: var(--red); border-left-color: var(--red); }
+  .badge {
+    font-size: 9px; padding: 2px 5px; border-radius: 2px;
+    font-weight: 700; letter-spacing: 0.5px; margin-left: auto; flex-shrink: 0;
+  }
+  .badge.q { background: #1a2332; color: var(--blue); }
+  .badge.m { background: #2d1a0e; color: var(--amber); }
 
-  /* Editor area */
+  /* ── EDITOR AREA ── */
   .editor-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-  .editor-toolbar { background: var(--surface); padding: 8px 16px; display: flex; gap: 10px; align-items: center; border-bottom: 1px solid var(--border); flex-shrink: 0; }
-  .editor-toolbar .op-name { color: var(--yellow); font-family: 'Cascadia Code', 'Fira Code', monospace; font-size: 14px; }
-  .btn-run { background: var(--green); color: var(--action-dark); border: none; padding: 6px 20px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
-  .btn-run:hover { filter: brightness(1.15); }
-  .btn-run:disabled { opacity: 0.5; cursor: not-allowed; }
+  .toolbar {
+    background: var(--dark); padding: 8px 20px;
+    display: flex; gap: 12px; align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .op-label {
+    font-family: var(--display); font-size: 18px; letter-spacing: 1px;
+    color: var(--text-bright);
+  }
+  .btn-run {
+    background: transparent; color: var(--green); border: 1px solid var(--green-dim);
+    padding: 5px 18px; font-family: var(--mono); font-size: 12px; font-weight: 700;
+    cursor: pointer; border-radius: 2px; letter-spacing: 0.5px;
+    transition: all 0.15s; text-transform: uppercase;
+  }
+  .btn-run:hover:not(:disabled) { background: var(--green-dim); color: white; transform: translateY(-1px); }
+  .btn-run:disabled { opacity: 0.3; cursor: not-allowed; }
+  .timing { font-family: var(--mono); font-size: 11px; color: var(--text-dim); margin-left: auto; }
 
+  /* ── PANES ── */
   .panes { display: flex; flex: 1; min-height: 0; }
   .pane { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-  .pane-header { padding: 6px 16px; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-dim); background: var(--surface); border-bottom: 1px solid var(--border); flex-shrink: 0; }
   .pane + .pane { border-left: 1px solid var(--border); }
-
-  textarea, .result-area {
-    flex: 1; width: 100%; background: var(--bg); color: var(--text); border: none;
-    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace; font-size: 13px;
-    padding: 16px; resize: none; line-height: 1.6; tab-size: 2;
+  .pane-label {
+    padding: 6px 16px; font-family: var(--display); font-size: 11px;
+    letter-spacing: 2px; color: var(--text-dim); background: var(--dark);
+    border-bottom: 1px solid var(--border); text-transform: uppercase;
   }
-  textarea:focus { outline: none; }
-  .result-area { overflow: auto; white-space: pre-wrap; word-break: break-word; }
-  .result-area.error { color: #ff6666; }
-  .result-area.success { color: var(--green); }
 
-  /* Variables pane */
+  textarea, .result-box {
+    flex: 1; width: 100%; background: var(--panel); color: var(--text);
+    border: none; font-family: var(--mono); font-size: 13px;
+    padding: 16px 20px; resize: none; line-height: 1.7; tab-size: 2;
+    outline: none;
+  }
+  textarea::placeholder { color: var(--text-dim); }
+  .result-box { overflow: auto; white-space: pre-wrap; word-break: break-word; }
+  .result-box.err { color: #ef4444; }
+  .result-box.ok { color: var(--green); }
+
   .vars-section { border-top: 1px solid var(--border); flex-shrink: 0; }
-  .vars-section textarea { height: 100px; min-height: 60px; }
+  .vars-section textarea { height: 90px; min-height: 60px; background: var(--black); }
 
-  /* Schema viewer */
-  .schema-tree { padding: 12px; font-size: 13px; font-family: monospace; }
-  .schema-tree details { margin-left: 16px; }
-  .schema-tree summary { cursor: pointer; padding: 2px 0; color: var(--blue); }
-  .schema-tree .field { padding: 2px 0 2px 16px; color: var(--text); }
-  .schema-tree .type { color: var(--yellow); }
-  .schema-tree .arg { color: var(--orange); }
+  /* ── ANIMATIONS ── */
+  @keyframes slideIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+  .qi { animation: slideIn 0.2s ease both; }
+  .sidebar h3:nth-child(1) ~ .qi { animation-delay: 0.02s; }
 
-  .timing { color: var(--text-dim); font-size: 12px; margin-left: auto; }
+  @keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(230, 62, 17, 0); }
+    50% { box-shadow: 0 0 12px 2px rgba(230, 62, 17, 0.15); }
+  }
+  .btn-login:hover { animation: pulseGlow 1.5s infinite; }
 
   @media (max-width: 900px) {
     .sidebar { display: none; }
@@ -136,39 +216,38 @@ EXPLORER_HTML = r"""<!DOCTYPE html>
 <body>
 
 <div class="header">
-  <h1>⚡ Action API Explorer</h1>
-  <span class="subtitle">GraphQL Playground</span>
-  <span id="status" class="status err">Not connected</span>
+  <div class="logo">ACTION <span>// API EXPLORER</span></div>
+  <div class="status-pill off" id="status">DISCONNECTED</div>
 </div>
 
 <div class="login-bar">
-  <input type="email" id="email" placeholder="Email" />
-  <input type="password" id="password" placeholder="Password" />
-  <button onclick="doLogin()">🔑 Login</button>
-  <span id="tokenInfo" class="token-info"></span>
+  <input type="email" id="email" placeholder="email" />
+  <input type="password" id="password" placeholder="password" />
+  <button class="btn-login" onclick="doLogin()">CONNECT</button>
+  <span class="login-msg" id="loginMsg"></span>
 </div>
 
 <div class="main">
   <div class="sidebar" id="sidebar"></div>
 
   <div class="editor-area">
-    <div class="editor-toolbar">
-      <span class="op-name" id="opName">Select a query →</span>
-      <button class="btn-run" id="btnRun" onclick="executeQuery()" disabled>▶ Run</button>
+    <div class="toolbar">
+      <span class="op-label" id="opName">SELECT QUERY</span>
+      <button class="btn-run" id="btnRun" onclick="executeQuery()" disabled>&#9654; RUN</button>
       <span class="timing" id="timing"></span>
     </div>
     <div class="panes">
       <div class="pane">
-        <div class="pane-header">Query</div>
-        <textarea id="queryEditor" placeholder="Write your GraphQL query here..." spellcheck="false"></textarea>
+        <div class="pane-label">QUERY</div>
+        <textarea id="queryEditor" placeholder="Write your GraphQL query..." spellcheck="false"></textarea>
         <div class="vars-section">
-          <div class="pane-header">Variables (JSON)</div>
+          <div class="pane-label">VARIABLES</div>
           <textarea id="varsEditor" placeholder="{}" spellcheck="false">{}</textarea>
         </div>
       </div>
       <div class="pane">
-        <div class="pane-header">Result</div>
-        <div class="result-area" id="result">Login and run a query to see results here.</div>
+        <div class="pane-label">RESPONSE</div>
+        <div class="result-box" id="result">Connect and run a query to see results.</div>
       </div>
     </div>
   </div>
@@ -177,7 +256,6 @@ EXPLORER_HTML = r"""<!DOCTYPE html>
 <script>
 let QUERIES = {};
 
-// Load query catalog from server (shared with action_api.queries)
 fetch("/api/queries").then(r => r.json()).then(catalog => {
   QUERIES = catalog;
   buildSidebar();
@@ -192,8 +270,8 @@ function buildSidebar() {
     sidebar.appendChild(h3);
     for (const [name, cfg] of Object.entries(queries)) {
       const div = document.createElement("div");
-      div.className = "query-item";
-      div.innerHTML = `${name} <span class="badge ${cfg.type}">${cfg.type === "q" ? "Q" : "M"}</span>`;
+      div.className = "qi";
+      div.innerHTML = `${name}<span class="badge ${cfg.type}">${cfg.type === "q" ? "QUERY" : "MUTATE"}</span>`;
       div.onclick = () => selectQuery(name, cfg, div);
       sidebar.appendChild(div);
     }
@@ -207,9 +285,9 @@ function selectQuery(name, cfg, el) {
   activeItem = el;
   document.getElementById("queryEditor").value = cfg.query;
   document.getElementById("varsEditor").value = JSON.stringify(cfg.vars, null, 2);
-  document.getElementById("opName").textContent = name;
-  document.getElementById("result").textContent = "Press ▶ Run to execute this query.";
-  document.getElementById("result").className = "result-area";
+  document.getElementById("opName").textContent = name.toUpperCase();
+  document.getElementById("result").textContent = "Press RUN or Ctrl+Enter.";
+  document.getElementById("result").className = "result-box";
   document.getElementById("timing").textContent = "";
 }
 
@@ -217,6 +295,7 @@ async function doLogin() {
   const email = document.getElementById("email").value;
   const password = document.getElementById("password").value;
   if (!email || !password) return;
+  document.getElementById("loginMsg").textContent = "Connecting...";
 
   try {
     const resp = await fetch("/api/login", {
@@ -226,19 +305,17 @@ async function doLogin() {
     });
     const data = await resp.json();
     if (data.ok) {
-      document.getElementById("status").textContent = "● Connected";
-      document.getElementById("status").className = "status ok";
-      document.getElementById("tokenInfo").textContent = "Logged in as " + email;
+      document.getElementById("status").textContent = "CONNECTED";
+      document.getElementById("status").className = "status-pill on";
+      document.getElementById("loginMsg").textContent = email;
       document.getElementById("btnRun").disabled = false;
     } else {
-      document.getElementById("status").textContent = "● Login failed";
-      document.getElementById("status").className = "status err";
-      document.getElementById("tokenInfo").textContent = data.error || "Unknown error";
+      document.getElementById("status").textContent = "FAILED";
+      document.getElementById("status").className = "status-pill off";
+      document.getElementById("loginMsg").textContent = data.error || "Unknown error";
     }
   } catch (e) {
-    document.getElementById("status").textContent = "● Error";
-    document.getElementById("status").className = "status err";
-    document.getElementById("tokenInfo").textContent = e.message;
+    document.getElementById("loginMsg").textContent = e.message;
   }
 }
 
@@ -247,12 +324,11 @@ async function executeQuery() {
   let vars = {};
   try { vars = JSON.parse(document.getElementById("varsEditor").value || "{}"); } catch(e) {
     document.getElementById("result").textContent = "Invalid JSON in variables:\n" + e.message;
-    document.getElementById("result").className = "result-area error";
+    document.getElementById("result").className = "result-box err";
     return;
   }
-
   document.getElementById("result").textContent = "Loading...";
-  document.getElementById("result").className = "result-area";
+  document.getElementById("result").className = "result-box";
   document.getElementById("timing").textContent = "";
   const t0 = performance.now();
 
@@ -264,38 +340,33 @@ async function executeQuery() {
     });
     const elapsed = Math.round(performance.now() - t0);
     const data = await resp.json();
-
-    document.getElementById("timing").textContent = elapsed + " ms";
+    document.getElementById("timing").textContent = elapsed + "ms";
     if (data.errors) {
       document.getElementById("result").textContent = JSON.stringify(data, null, 2);
-      document.getElementById("result").className = "result-area error";
+      document.getElementById("result").className = "result-box err";
     } else {
       document.getElementById("result").textContent = JSON.stringify(data, null, 2);
-      document.getElementById("result").className = "result-area success";
+      document.getElementById("result").className = "result-box ok";
     }
   } catch (e) {
     document.getElementById("result").textContent = "Request failed:\n" + e.message;
-    document.getElementById("result").className = "result-area error";
+    document.getElementById("result").className = "result-box err";
   }
 }
 
-// Ctrl+Enter to run
 document.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
     e.preventDefault();
     if (!document.getElementById("btnRun").disabled) executeQuery();
   }
 });
-
-// Tab key in editors
 for (const id of ["queryEditor", "varsEditor"]) {
   document.getElementById(id).addEventListener("keydown", (e) => {
     if (e.key === "Tab") {
       e.preventDefault();
-      const el = e.target;
-      const start = el.selectionStart;
-      el.value = el.value.substring(0, start) + "  " + el.value.substring(el.selectionEnd);
-      el.selectionStart = el.selectionEnd = start + 2;
+      const el = e.target, s = el.selectionStart;
+      el.value = el.value.substring(0, s) + "  " + el.value.substring(el.selectionEnd);
+      el.selectionStart = el.selectionEnd = s + 2;
     }
   });
 }
