@@ -3,9 +3,9 @@
 Unofficial Python client for the [Action](https://www.action.com) discount store API.
 Reverse-engineered from the Android app. Covers receipts, products, stores, favorites, and more — across all 15 countries where Action operates.
 
+[![CI](https://github.com/GraafG/action-store-api/actions/workflows/ci.yml/badge.svg)](https://github.com/GraafG/action-store-api/actions/workflows/ci.yml)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-e63e11.svg)](https://www.python.org)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Tests: 38 passing](https://img.shields.io/badge/tests-38_passing-green.svg)](tests/)
 
 ## Install
 
