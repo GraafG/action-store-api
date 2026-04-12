@@ -17,5 +17,5 @@ explorer = ["flask>=2.0"]
 dev = ["pytest", "pytest-cov"]
 
 [project.urls]
-Homepage = "https://github.com/geertdegraaf/action-store-api"
-Issues = "https://github.com/geertdegraaf/action-store-api/issues"
+Homepage = "https://github.com/GraafG/action-store-api"
+Issues = "https://github.com/GraafG/action-store-api/issues"
