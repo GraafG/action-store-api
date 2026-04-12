@@ -4,8 +4,14 @@
 class ActionAPIError(Exception):
     """Base error for all Action API failures."""
 
-    def __init__(self, message: str, *, errors: list | None = None,
-                 data: dict | None = None, status_code: int | None = None):
+    def __init__(
+        self,
+        message: str,
+        *,
+        errors: list | None = None,
+        data: dict | None = None,
+        status_code: int | None = None,
+    ):
         self.errors = errors or []
         self.data = data
         self.status_code = status_code
@@ -27,8 +33,9 @@ class ActionGraphQLError(ActionAPIError):
 class ActionAuthError(ActionAPIError):
     """Authentication or authorization failure."""
 
-    def __init__(self, message: str = "Authentication failed",
-                 errors: list | None = None):
+    def __init__(
+        self, message: str = "Authentication failed", errors: list | None = None
+    ):
         super().__init__(message, errors=errors or [], status_code=401)
 
 

@@ -15,6 +15,7 @@ from action_api import (
 
 # ── Exception hierarchy ──────────────────────────────────────────────────────
 
+
 class TestExceptionHierarchy:
     def test_all_inherit_from_base(self):
         assert issubclass(ActionGraphQLError, ActionAPIError)
@@ -23,7 +24,9 @@ class TestExceptionHierarchy:
         assert issubclass(ActionTransportError, ActionAPIError)
 
     def test_graphql_error_message(self):
-        err = ActionGraphQLError([{"message": "Field not found"}, {"message": "Bad input"}])
+        err = ActionGraphQLError(
+            [{"message": "Field not found"}, {"message": "Bad input"}]
+        )
         assert "Field not found" in str(err)
         assert "Bad input" in str(err)
         assert len(err.errors) == 2
@@ -52,6 +55,7 @@ class TestExceptionHierarchy:
 
 
 # ── Client initialization ────────────────────────────────────────────────────
+
 
 class TestClientInit:
     def test_default_locale(self):
@@ -90,6 +94,7 @@ class TestClientInit:
 
 # ── Auth guards ──────────────────────────────────────────────────────────────
 
+
 class TestAuthGuards:
     def test_refresh_without_login_raises(self):
         c = ActionClient()
@@ -99,6 +104,7 @@ class TestAuthGuards:
 
 # ── HTTP execution ───────────────────────────────────────────────────────────
 
+
 class TestExecute:
     def _mock_response(self, status_code=200, json_data=None):
         resp = MagicMock()
@@ -107,6 +113,7 @@ class TestExecute:
         resp.raise_for_status = MagicMock()
         if status_code >= 400:
             from requests.exceptions import HTTPError
+
             resp.raise_for_status.side_effect = HTTPError(response=resp)
         return resp
 
@@ -114,9 +121,9 @@ class TestExecute:
     def test_successful_query(self, MockSession):
         session = MockSession.return_value
         session.headers = {}
-        session.post.return_value = self._mock_response(200, {
-            "data": {"currentUser": {"name": "Test"}}
-        })
+        session.post.return_value = self._mock_response(
+            200, {"data": {"currentUser": {"name": "Test"}}}
+        )
         c = ActionClient()
         result = c._execute("query { currentUser { name } }")
         assert result == {"currentUser": {"name": "Test"}}
@@ -125,9 +132,9 @@ class TestExecute:
     def test_graphql_errors_raise(self, MockSession):
         session = MockSession.return_value
         session.headers = {}
-        session.post.return_value = self._mock_response(200, {
-            "errors": [{"message": "Not found"}]
-        })
+        session.post.return_value = self._mock_response(
+            200, {"errors": [{"message": "Not found"}]}
+        )
         c = ActionClient()
         with pytest.raises(ActionGraphQLError, match="Not found"):
             c._execute("query { bad }")
@@ -164,9 +171,9 @@ class TestExecute:
     def test_400_with_graphql_errors(self, MockSession):
         session = MockSession.return_value
         session.headers = {}
-        session.post.return_value = self._mock_response(400, {
-            "errors": [{"message": "Validation failed"}]
-        })
+        session.post.return_value = self._mock_response(
+            400, {"errors": [{"message": "Validation failed"}]}
+        )
         c = ActionClient()
         with pytest.raises(ActionGraphQLError, match="Validation failed"):
             c._execute("query { bad }")
@@ -195,6 +202,7 @@ class TestExecute:
 
 # ── Return type consistency ──────────────────────────────────────────────────
 
+
 class TestReturnTypes:
     """Verify all methods unwrap GraphQL root keys consistently."""
 
@@ -221,12 +229,16 @@ class TestReturnTypes:
         assert result == {"receiptNumber": "123"}
 
     def test_search_products_returns_flat(self):
-        c = self._client_with_mock({
-            "searchProducts": {"productResults": {
-                "searchProducts": [{"product": {"code": "1"}}],
-                "pagination": {"numberOfResults": 1},
-            }}
-        })
+        c = self._client_with_mock(
+            {
+                "searchProducts": {
+                    "productResults": {
+                        "searchProducts": [{"product": {"code": "1"}}],
+                        "pagination": {"numberOfResults": 1},
+                    }
+                }
+            }
+        )
         result = c.search_products("test")
         assert "products" in result
         assert "pagination" in result
@@ -244,7 +256,9 @@ class TestReturnTypes:
         assert result == {"id": "1"}
 
     def test_get_favorite_lists_unwraps(self):
-        c = self._client_with_mock({"favoritesGetListsV2": {"lists": [], "maxProductsPerList": 50}})
+        c = self._client_with_mock(
+            {"favoritesGetListsV2": {"lists": [], "maxProductsPerList": 50}}
+        )
         result = c.get_favorite_lists()
         assert "lists" in result
         assert "maxProductsPerList" in result
@@ -255,7 +269,9 @@ class TestReturnTypes:
         assert isinstance(result, list)
 
     def test_share_favorite_list_returns_id(self):
-        c = self._client_with_mock({"shareFavoriteList": {"sharedFavoriteListId": "abc"}})
+        c = self._client_with_mock(
+            {"shareFavoriteList": {"sharedFavoriteListId": "abc"}}
+        )
         result = c.share_favorite_list("id")
         assert result == "abc"
 
@@ -275,7 +291,9 @@ class TestReturnTypes:
         assert "categories" in result
 
     def test_get_preferences_unwraps(self):
-        c = self._client_with_mock({"fullAccountPreferences": {"promoNewsletterOptIn": True}})
+        c = self._client_with_mock(
+            {"fullAccountPreferences": {"promoNewsletterOptIn": True}}
+        )
         result = c.get_preferences()
         assert result == {"promoNewsletterOptIn": True}
 
@@ -287,6 +305,7 @@ class TestReturnTypes:
 
 # ── Pagination ───────────────────────────────────────────────────────────────
 
+
 class TestPagination:
     def test_get_all_receipts_paginates(self):
         c = ActionClient()
@@ -296,7 +315,6 @@ class TestPagination:
             {"receipts": [{"id": "3"}], "offset": None},
         ]
         call_count = [0]
-        original_get = c.get_receipts
 
         def mock_get(offset=None):
             result = pages[call_count[0]]
@@ -315,7 +333,10 @@ class TestPagination:
 
         def mock_get(offset=None):
             call_count[0] += 1
-            return {"receipts": [{"id": str(call_count[0])}], "offset": f"cursor{call_count[0]}"}
+            return {
+                "receipts": [{"id": str(call_count[0])}],
+                "offset": f"cursor{call_count[0]}",
+            }
 
         c.get_receipts = mock_get
         result = c.get_all_receipts(max_pages=3)
@@ -325,12 +346,16 @@ class TestPagination:
     def test_search_products_page_param(self):
         c = ActionClient()
         c._access_token = "test"
-        c._execute = MagicMock(return_value={
-            "searchProducts": {"productResults": {
-                "searchProducts": [],
-                "pagination": {"numberOfResults": 0, "numberOfPages": 0},
-            }}
-        })
+        c._execute = MagicMock(
+            return_value={
+                "searchProducts": {
+                    "productResults": {
+                        "searchProducts": [],
+                        "pagination": {"numberOfResults": 0, "numberOfPages": 0},
+                    }
+                }
+            }
+        )
         c.search_products("test", page=2)
         call_args = c._execute.call_args
         assert call_args.args[1]["input"]["page"] == 2

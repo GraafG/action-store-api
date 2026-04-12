@@ -20,9 +20,7 @@ REFRESH_TOKEN = (
 )
 
 FORGOT_PASSWORD = (
-    "mutation ForgotPassword($email: String!) {"
-    "  forgotPassword(email: $email)"
-    "}"
+    "mutation ForgotPassword($email: String!) {  forgotPassword(email: $email)}"
 )
 
 REGISTER_FULL_ACCOUNT = (
@@ -79,9 +77,7 @@ VERIFY_EMAIL_CODE = (
     "}"
 )
 
-DELETE_ACCOUNT = (
-    "mutation DeleteAccount { deleteAccount { success } }"
-)
+DELETE_ACCOUNT = "mutation DeleteAccount { deleteAccount { success } }"
 
 # ─── Account ─────────────────────────────────────────────────────────────────
 
@@ -362,13 +358,7 @@ GET_PLACE_SUGGESTIONS = (
 
 # ─── Content / CMS ──────────────────────────────────────────────────────────
 
-GET_HOME_PAGE = (
-    "query GetHomePage {"
-    "  cmsHomePageApp {"
-    "    content { __typename }"
-    "  }"
-    "}"
-)
+GET_HOME_PAGE = "query GetHomePage {  cmsHomePageApp {    content { __typename }  }}"
 
 GET_WEEKDEALS = (
     "query GetWeekdeals($weekOffset: Int, $input: SearchWeekdealsProductsInput) {"
@@ -383,9 +373,7 @@ GET_WEEKDEALS = (
 )
 
 GET_LEAFLET_URLS = (
-    "query GetCmsLeafletUrls {"
-    "  cmsLeafletUrls { nextWeekdeals presents weekdeals }"
-    "}"
+    "query GetCmsLeafletUrls {  cmsLeafletUrls { nextWeekdeals presents weekdeals }}"
 )
 
 GET_CATEGORY_MENU = (
@@ -404,9 +392,7 @@ GET_CATEGORY_MENU = (
 )
 
 GET_NEW_PRODUCTS_PAGE = (
-    "query GetNewProductsPage {"
-    "  cmsNewPage { title content { __typename } }"
-    "}"
+    "query GetNewProductsPage {  cmsNewPage { title content { __typename } }}"
 )
 
 GET_ONBOARDING_TILES = (

@@ -1,6 +1,5 @@
 """Flask-based GraphQL Explorer for the Action API."""
 
-import json
 import os
 import sys
 import time
@@ -34,6 +33,7 @@ def _cleanup_sessions():
     expired = [sid for sid, (_, ts) in _clients.items() if now - ts > SESSION_TIMEOUT]
     for sid in expired:
         del _clients[sid]
+
 
 EXPLORER_HTML = r"""<!DOCTYPE html>
 <html lang="en">
@@ -402,43 +402,119 @@ def api_queries():
     """Serve query catalog from the queries module."""
     catalog = {
         "Auth": {
-            "Login": {"type": "m", "query": q.LOGIN, "vars": {"input": {"email": "", "password": ""}}},
-            "RefreshToken": {"type": "m", "query": q.REFRESH_TOKEN, "vars": {"input": {"refreshToken": ""}}},
-            "ForgotPassword": {"type": "m", "query": q.FORGOT_PASSWORD, "vars": {"email": ""}},
-            "ChangePassword": {"type": "m", "query": q.CHANGE_PASSWORD, "vars": {"currentPassword": "", "newPassword": ""}},
+            "Login": {
+                "type": "m",
+                "query": q.LOGIN,
+                "vars": {"input": {"email": "", "password": ""}},
+            },
+            "RefreshToken": {
+                "type": "m",
+                "query": q.REFRESH_TOKEN,
+                "vars": {"input": {"refreshToken": ""}},
+            },
+            "ForgotPassword": {
+                "type": "m",
+                "query": q.FORGOT_PASSWORD,
+                "vars": {"email": ""},
+            },
+            "ChangePassword": {
+                "type": "m",
+                "query": q.CHANGE_PASSWORD,
+                "vars": {"currentPassword": "", "newPassword": ""},
+            },
         },
         "Account": {
             "GetCurrentUser": {"type": "q", "query": q.GET_CURRENT_USER, "vars": {}},
-            "GetPreferences": {"type": "q", "query": q.GET_FULL_ACCOUNT_PREFERENCES, "vars": {}},
-            "GetCustomerInterests": {"type": "q", "query": q.GET_CUSTOMER_INTERESTS, "vars": {}},
+            "GetPreferences": {
+                "type": "q",
+                "query": q.GET_FULL_ACCOUNT_PREFERENCES,
+                "vars": {},
+            },
+            "GetCustomerInterests": {
+                "type": "q",
+                "query": q.GET_CUSTOMER_INTERESTS,
+                "vars": {},
+            },
         },
         "Receipts": {
             "GetReceipts": {"type": "q", "query": q.GET_RECEIPTS, "vars": {}},
-            "GetSingleReceipt": {"type": "q", "query": q.GET_SINGLE_RECEIPT, "vars": {"receiptId": ""}},
+            "GetSingleReceipt": {
+                "type": "q",
+                "query": q.GET_SINGLE_RECEIPT,
+                "vars": {"receiptId": ""},
+            },
         },
         "Products": {
-            "ProductSearch": {"type": "q", "query": q.PRODUCT_SEARCH, "vars": {"input": {"searchTerm": "*", "sortBy": "PRICE_DESC"}}},
-            "GetProductByCode": {"type": "q", "query": q.GET_PRODUCT_BY_CODE, "vars": {"code": ""}},
-            "GetProductByEAN": {"type": "q", "query": q.GET_PRODUCT_BY_EAN, "vars": {"ean": ""}},
-            "GetProductsByCodes": {"type": "q", "query": q.GET_PRODUCTS_BY_CODES, "vars": {"codes": []}},
+            "ProductSearch": {
+                "type": "q",
+                "query": q.PRODUCT_SEARCH,
+                "vars": {"input": {"searchTerm": "*", "sortBy": "PRICE_DESC"}},
+            },
+            "GetProductByCode": {
+                "type": "q",
+                "query": q.GET_PRODUCT_BY_CODE,
+                "vars": {"code": ""},
+            },
+            "GetProductByEAN": {
+                "type": "q",
+                "query": q.GET_PRODUCT_BY_EAN,
+                "vars": {"ean": ""},
+            },
+            "GetProductsByCodes": {
+                "type": "q",
+                "query": q.GET_PRODUCTS_BY_CODES,
+                "vars": {"codes": []},
+            },
         },
         "Favorites": {
-            "GetFavoriteLists": {"type": "q", "query": q.GET_FAVORITE_LISTS, "vars": {}},
-            "GetFavoriteListItems": {"type": "q", "query": q.GET_ITEMS_ON_FAVORITE_LIST, "vars": {"listId": ""}},
-            "ShareFavoriteList": {"type": "m", "query": q.SHARE_FAVORITE_LIST, "vars": {"listId": ""}},
+            "GetFavoriteLists": {
+                "type": "q",
+                "query": q.GET_FAVORITE_LISTS,
+                "vars": {},
+            },
+            "GetFavoriteListItems": {
+                "type": "q",
+                "query": q.GET_ITEMS_ON_FAVORITE_LIST,
+                "vars": {"listId": ""},
+            },
+            "ShareFavoriteList": {
+                "type": "m",
+                "query": q.SHARE_FAVORITE_LIST,
+                "vars": {"listId": ""},
+            },
         },
         "Stores": {
-            "GetStores": {"type": "q", "query": q.GET_STORES, "vars": {"input": {"query": "Assen"}}},
-            "GetStoreDetails": {"type": "q", "query": q.GET_STORE_DETAILS, "vars": {"id": ""}},
-            "GetPlaceSuggestions": {"type": "q", "query": q.GET_PLACE_SUGGESTIONS, "vars": {"query": ""}},
+            "GetStores": {
+                "type": "q",
+                "query": q.GET_STORES,
+                "vars": {"input": {"query": "Assen"}},
+            },
+            "GetStoreDetails": {
+                "type": "q",
+                "query": q.GET_STORE_DETAILS,
+                "vars": {"id": ""},
+            },
+            "GetPlaceSuggestions": {
+                "type": "q",
+                "query": q.GET_PLACE_SUGGESTIONS,
+                "vars": {"query": ""},
+            },
         },
         "Content": {
-            "GetWeekdeals": {"type": "q", "query": q.GET_WEEKDEALS, "vars": {"weekOffset": 0}},
+            "GetWeekdeals": {
+                "type": "q",
+                "query": q.GET_WEEKDEALS,
+                "vars": {"weekOffset": 0},
+            },
             "GetLeafletUrls": {"type": "q", "query": q.GET_LEAFLET_URLS, "vars": {}},
             "GetCategoryMenu": {"type": "q", "query": q.GET_CATEGORY_MENU, "vars": {}},
         },
         "Loyalty": {
-            "GetTickets": {"type": "q", "query": q.GET_TICKETS, "vars": {"gameType": ""}},
+            "GetTickets": {
+                "type": "q",
+                "query": q.GET_TICKETS,
+                "vars": {"gameType": ""},
+            },
         },
     }
     return jsonify(catalog)
@@ -465,12 +541,13 @@ def api_query():
 
 def main():
     import argparse
+
     parser = argparse.ArgumentParser(description="Action API GraphQL Explorer")
     parser.add_argument("--port", type=int, default=5000)
     parser.add_argument("--host", default="127.0.0.1")
     args = parser.parse_args()
 
-    print(f"\n  Action API GraphQL Explorer")
+    print("\n  Action API GraphQL Explorer")
     print(f"  -> http://{args.host}:{args.port}\n")
     app.run(host=args.host, port=args.port, debug=False)
 

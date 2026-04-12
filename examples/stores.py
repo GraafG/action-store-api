@@ -12,7 +12,7 @@ client.login(email, password)
 # Search for stores
 stores = client.search_stores("Assen")
 
-print(f"Stores near 'Assen':\n")
+print("Stores near 'Assen':\n")
 for s in stores:
     addr = s["address"]
     street = f"{addr['street']} {addr['houseNumber']}{addr.get('houseNumberExtra', '')}"
