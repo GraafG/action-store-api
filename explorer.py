@@ -3,6 +3,7 @@
 import json
 import os
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
@@ -11,15 +12,28 @@ from action_api import ActionClient
 from action_api import queries as q
 
 app = Flask(__name__, static_folder="explorer_static")
-app.secret_key = os.urandom(24)
+app.secret_key = os.environ.get("FLASK_SECRET_KEY", os.urandom(24).hex())
 
-# Per-session client storage (single-user local tool)
-_clients: dict[str, ActionClient] = {}
+SESSION_TIMEOUT = 3600  # 1 hour
+_clients: dict[str, tuple[ActionClient, float]] = {}
 
 
 def _get_client() -> ActionClient | None:
     sid = flask_session.get("sid")
-    return _clients.get(sid) if sid else None
+    if not sid or sid not in _clients:
+        return None
+    client, created_at = _clients[sid]
+    if time.time() - created_at > SESSION_TIMEOUT:
+        del _clients[sid]
+        return None
+    return client
+
+
+def _cleanup_sessions():
+    now = time.time()
+    expired = [sid for sid, (_, ts) in _clients.items() if now - ts > SESSION_TIMEOUT]
+    for sid in expired:
+        del _clients[sid]
 
 EXPLORER_HTML = r"""<!DOCTYPE html>
 <html lang="en">
@@ -298,12 +312,15 @@ def index():
 @app.route("/api/login", methods=["POST"])
 def api_login():
     data = request.get_json()
+    if not data or "email" not in data or "password" not in data:
+        return jsonify({"ok": False, "error": "Missing email or password"}), 400
     try:
         c = ActionClient()
         c.login(data["email"], data["password"])
         sid = os.urandom(16).hex()
         flask_session["sid"] = sid
-        _clients[sid] = c
+        _cleanup_sessions()
+        _clients[sid] = (c, time.time())
         return jsonify({"ok": True})
     except Exception as e:
         return jsonify({"ok": False, "error": str(e)})
@@ -362,6 +379,8 @@ def api_query():
     if not c:
         return jsonify({"errors": [{"message": "Not logged in"}]}), 401
     data = request.get_json()
+    if not data or "query" not in data:
+        return jsonify({"errors": [{"message": "Missing query"}]}), 400
     try:
         result = c.execute_raw(
             data["query"],

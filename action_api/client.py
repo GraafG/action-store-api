@@ -127,8 +127,6 @@ class ActionClient:
                         raise ActionGraphQLError(result["errors"], result.get("data"))
                 except (ValueError, ActionGraphQLError):
                     raise
-                except Exception:
-                    pass
 
             if resp.status_code >= 400:
                 raise ActionTransportError(resp.status_code)
@@ -259,11 +257,15 @@ class ActionClient:
         data = self._execute(q.GET_RECEIPTS, variables, "GetReceipts")
         return data["receiptList"]
 
-    def get_all_receipts(self) -> list[dict]:
-        """Fetch all receipts with automatic pagination."""
+    def get_all_receipts(self, max_pages: int = 100) -> list[dict]:
+        """Fetch all receipts with automatic pagination.
+
+        Args:
+            max_pages: Safety limit to prevent infinite loops. Defaults to 100.
+        """
         all_receipts = []
         offset = None
-        while True:
+        for _ in range(max_pages):
             page = self.get_receipts(offset)
             receipts = page.get("receipts", [])
             all_receipts.extend(receipts)
