@@ -3,14 +3,19 @@ requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "action-api"
+name = "action-store"
 version = "0.1.0"
-description = "Unofficial Python client for the Action store API"
+description = "Unofficial Python client for the Action discount store API — receipts, products, stores, favorites, and more across 15 countries"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
+keywords = ["action", "store", "api", "graphql", "receipts", "retail", "discount"]
 dependencies = ["requests>=2.28"]
 
 [project.optional-dependencies]
 explorer = ["flask>=2.0"]
 dev = ["pytest", "pytest-cov"]
+
+[project.urls]
+Homepage = "https://github.com/geertdegraaf/action-store-api"
+Issues = "https://github.com/geertdegraaf/action-store-api/issues"
