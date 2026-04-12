@@ -9,5 +9,5 @@ build/
 .venv/
 venv/
 .env
+.pytest_cache/
 *.apk
-action-api/
