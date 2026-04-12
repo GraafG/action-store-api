@@ -82,14 +82,15 @@ class ActionClient:
         if operation_name:
             payload["operationName"] = operation_name
 
+        last_resp = None
         for attempt in range(retries):
             resp = self.session.post(self.api_url, json=payload, headers=headers)
+            last_resp = resp
             if resp.status_code == 429:
                 wait = 2 ** (attempt + 1)
                 time.sleep(wait)
                 continue
             if resp.status_code == 400:
-                # Try to get GraphQL error from response body
                 try:
                     result = resp.json()
                     if "errors" in result:
@@ -104,8 +105,11 @@ class ActionClient:
                 raise ActionAPIError(result["errors"])
             return result.get("data", result)
 
-        resp.raise_for_status()
-        return resp.json().get("data", {})
+        # All retries exhausted (rate limited)
+        raise ActionAPIError([{
+            "message": f"Rate limited after {retries} retries",
+            "extensions": {"code": "RATE_LIMITED"},
+        }])
 
     def execute_raw(self, query: str, variables: dict | None = None,
                     operation_name: str | None = None) -> dict:
@@ -131,7 +135,9 @@ class ActionClient:
         return login_data["result"]
 
     def refresh_token(self) -> dict:
-        """Refresh the access token."""
+        """Refresh the access token. Requires a prior login()."""
+        if not self._refresh_token:
+            raise ValueError("No refresh token available. Call login() first.")
         from . import queries as q
         data = self._execute(
             q.REFRESH_TOKEN,

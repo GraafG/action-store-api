@@ -11,7 +11,16 @@ from flask import Flask, request, jsonify, send_from_directory
 from action_api import ActionClient
 
 app = Flask(__name__, static_folder="explorer_static")
-client = ActionClient()
+app.secret_key = os.urandom(24)
+
+# Per-session client storage (single-user local tool)
+_clients: dict[str, ActionClient] = {}
+
+
+def _get_client() -> ActionClient | None:
+    from flask import session
+    sid = session.get("sid")
+    return _clients.get(sid) if sid else None
 
 EXPLORER_HTML = r"""<!DOCTYPE html>
 <html lang="en">
@@ -324,9 +333,14 @@ def index():
 
 @app.route("/api/login", methods=["POST"])
 def api_login():
+    from flask import session
     data = request.get_json()
     try:
-        client.login(data["email"], data["password"])
+        c = ActionClient()
+        c.login(data["email"], data["password"])
+        sid = os.urandom(16).hex()
+        session["sid"] = sid
+        _clients[sid] = c
         return jsonify({"ok": True})
     except Exception as e:
         return jsonify({"ok": False, "error": str(e)})
@@ -334,9 +348,12 @@ def api_login():
 
 @app.route("/api/query", methods=["POST"])
 def api_query():
+    c = _get_client()
+    if not c:
+        return jsonify({"errors": [{"message": "Not logged in"}]}), 401
     data = request.get_json()
     try:
-        result = client.execute_raw(
+        result = c.execute_raw(
             data["query"],
             data.get("variables"),
             data.get("operationName"),

@@ -6,7 +6,7 @@ Unofficial Python client and GraphQL explorer for the Action store API. Reverse-
 
 ```bash
 pip install -e .
-pip install flask   # only needed for the explorer
+pip install flask   # or: pip install action-api[explorer]
 ```
 
 Set your credentials via environment variables:
@@ -45,7 +45,7 @@ favorites = client.get_favorite_lists()
 
 ## Supported Countries
 
-Action operates in **12 countries**. Set the locale when creating the client to get
+Action operates across **15 countries** with 17 supported locales. Set the locale when creating the client to get
 localized content (leaflets, store names, product descriptions):
 
 ```python
