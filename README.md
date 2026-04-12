@@ -26,12 +26,15 @@ client.login("your@email.com", "your_password")
 
 # Get your profile
 user = client.get_current_user()
+print(user["firstName"])
 
 # Fetch all receipts
 receipts = client.get_all_receipts()
 
 # Search products
 results = client.search_products("smartfinder")
+for product in results["products"]:
+    print(product["description"], product["price"]["current"]["formatted"])
 
 # Most expensive products
 expensive = client.search_products("*", sort_by="PRICE_DESC")

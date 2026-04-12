@@ -11,25 +11,24 @@ client.login(email, password)
 
 # Get leaflet/folder URLs
 leaflets = client.get_leaflet_urls()
-urls = leaflets["cmsLeafletUrls"]
-print("📰 Leaflet URLs:\n")
-print(f"  This week's deals:  {urls.get('weekdeals', '-')}")
-print(f"  Next week's deals:  {urls.get('nextWeekdeals', '-')}")
-print(f"  Presents:           {urls.get('presents', '-')}")
+print("\U0001f4f0 Leaflet URLs:\n")
+print(f"  This week's deals:  {leaflets.get('weekdeals', '-')}")
+print(f"  Next week's deals:  {leaflets.get('nextWeekdeals', '-')}")
+print(f"  Presents:           {leaflets.get('presents', '-')}")
 
 # Get this week's promotion info
-print("\n🏷️  Promotions:\n")
+print("\n\U0001f3f7\ufe0f  Promotions:\n")
 deals = client.get_weekdeals(week_offset=0)
-promo = deals["weekdeals"]["promotion"]
-print(f"  Current: {promo['label']} ({promo['startDate']} → {promo['endDate']})")
-next_promo = deals["weekdeals"].get("nextPromotion")
+promo = deals["promotion"]
+print(f"  Current: {promo['label']} ({promo['startDate']} \u2192 {promo['endDate']})")
+next_promo = deals.get("nextPromotion")
 if next_promo:
     print(f"  Next:    {next_promo['label']}")
 
 # Category menu
-print("\n📂 Categories:\n")
+print("\n\U0001f4c2 Categories:\n")
 menu = client.get_category_menu()
-for cat in menu["categoryMenu"]["categories"]:
+for cat in menu["categories"]:
     print(f"  {cat['name']}")
     for sub in cat.get("subCategories", [])[:3]:
         print(f"    └─ {sub['name']}")

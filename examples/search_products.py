@@ -11,12 +11,11 @@ client.login(email, password)
 
 # Search for a product
 results = client.search_products("smartfinder")
-products = results["searchProducts"]["productResults"]["searchProducts"]
-pagination = results["searchProducts"]["productResults"]["pagination"]
+products = results["products"]
+pagination = results["pagination"]
 
 print(f"Found {pagination['numberOfResults']} results:\n")
-for sp in products:
-    p = sp["product"]
+for p in products:
     price = p["price"]["current"]["formatted"]
     desc = p["description"]
     href = p.get("href", "")
@@ -27,8 +26,7 @@ for sp in products:
 # Most expensive products
 print("\n--- Top 10 most expensive ---\n")
 results = client.search_products("*", sort_by="PRICE_DESC")
-for sp in results["searchProducts"]["productResults"]["searchProducts"][:10]:
-    p = sp["product"]
+for p in results["products"][:10]:
     price = p["price"]["current"]["formatted"]
     href = p.get("href", "")
     name = href.rstrip("/").split("/")[-1].replace("-", " ").title() if href else "?"

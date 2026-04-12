@@ -10,8 +10,8 @@ client = ActionClient()
 client.login(email, password)
 
 user = client.get_current_user()
-print(f"Logged in as: {user['currentUser']['firstName']} {user['currentUser']['lastName']}")
-print(f"Email: {user['currentUser']['email']}\n")
+print(f"Logged in as: {user['firstName']} {user['lastName']}")
+print(f"Email: {user['email']}\n")
 
 receipts = client.get_all_receipts()
 print(f"Found {len(receipts)} receipts:\n")

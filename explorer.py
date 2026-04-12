@@ -4,11 +4,11 @@ import json
 import os
 import sys
 
-# Add parent dir so action_api is importable when run directly
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
-from flask import Flask, request, jsonify, send_from_directory
+from flask import Flask, request, jsonify, session as flask_session
 from action_api import ActionClient
+from action_api import queries as q
 
 app = Flask(__name__, static_folder="explorer_static")
 app.secret_key = os.urandom(24)
@@ -18,8 +18,7 @@ _clients: dict[str, ActionClient] = {}
 
 
 def _get_client() -> ActionClient | None:
-    from flask import session
-    sid = session.get("sid")
+    sid = flask_session.get("sid")
     return _clients.get(sid) if sid else None
 
 EXPLORER_HTML = r"""<!DOCTYPE html>
@@ -162,63 +161,28 @@ EXPLORER_HTML = r"""<!DOCTYPE html>
 </div>
 
 <script>
-const QUERIES = {
-  "Auth": {
-    "Login": { type: "m", query: `mutation Login($input: LoginInput!) {\n  login(input: $input) {\n    result { accessToken refreshToken }\n    error { type }\n  }\n}`, vars: { input: { email: "", password: "" } } },
-    "RefreshToken": { type: "m", query: `mutation RefreshToken($input: RefreshTokenInput!) {\n  refreshToken(input: $input) {\n    accessToken refreshToken\n  }\n}`, vars: { input: { refreshToken: "" } } },
-    "ForgotPassword": { type: "m", query: `mutation ForgotPassword($email: String!) {\n  forgotPassword(email: $email)\n}`, vars: { email: "" } },
-    "ChangePassword": { type: "m", query: `mutation ChangePassword($currentPassword: String!, $newPassword: String!) {\n  changePasswordV2(currentPassword: $currentPassword, newPassword: $newPassword) {\n    success error { message type }\n  }\n}`, vars: { currentPassword: "", newPassword: "" } },
-  },
-  "Account": {
-    "GetCurrentUser": { type: "q", query: `query GetCurrentUser {\n  currentUser {\n    id firstName lastName dateOfBirth email\n    loyaltyCard { matrixCode }\n    personalisationConsent crmId\n  }\n}`, vars: {} },
-    "UpdateUserData": { type: "m", query: `mutation UpdateUserData($firstName: String!, $lastName: String!, $dob: String!) {\n  updateUserData(firstName: $firstName, lastName: $lastName, dob: $dob) {\n    success\n  }\n}`, vars: { firstName: "", lastName: "", dob: "" } },
-    "GetPreferences": { type: "q", query: `query FullAccountPreferences {\n  fullAccountPreferences {\n    promoNewsletterOptIn\n    inspirationNewsLetterOptIn\n    reviewOptIn\n  }\n}`, vars: {} },
-    "GetCustomerInterests": { type: "q", query: `query GetCustomerInterests {\n  customerInterests {\n    interests { key enabled label }\n    living { key enabled label options { key enabled label } }\n  }\n}`, vars: {} },
-  },
-  "Receipts": {
-    "GetReceipts": { type: "q", query: `query GetReceipts($offset: String) {\n  receiptList(offset: $offset) {\n    receipts {\n      id dateTime\n      store { name id }\n      price { currency total }\n    }\n    offset\n  }\n}`, vars: {} },
-    "GetSingleReceipt": { type: "q", query: `query GetSingleReceipt($receiptId: String!) {\n  receipt(id: $receiptId) {\n    receiptNumber dateTime\n    store { address }\n    price {\n      currency total subTotal\n      employeeDiscount otherDiscounts\n      vat {\n        total { vatAmount totalIncludingVat totalExcludingVat }\n        perPercentage {\n          percentage\n          specification { vatAmount totalIncludingVat totalExcludingVat }\n        }\n      }\n    }\n    totalQuantity barcode qrCode\n    products {\n      code description totalPrice\n      price { adjustedSalesPrice regularSalesPrice }\n      quantity\n    }\n    paymentMethods membershipId warrantyYears\n  }\n}`, vars: { receiptId: "" } },
-  },
-  "Products": {
-    "ProductSearch": { type: "q", query: `query ProductSearch($input: SearchProductsInput!) {\n  searchProducts(input: $input) {\n    productResults {\n      searchProducts {\n        product {\n          code category description href\n          image isDeal isNew\n          price {\n            currencyCode\n            current { amount formatted }\n          }\n        }\n      }\n      pagination { numberOfPages numberOfResults }\n    }\n  }\n}`, vars: { input: { searchTerm: "*", sortBy: "PRICE_DESC" } } },
-    "GetProductByCode": { type: "q", query: `query GetProductDetailsByCode($code: String!) {\n  product(code: $code) {\n    __typename\n    ... on Product {\n      code category description href\n      image isDeal isNew aisleName assets\n      brandInfo { name url brandId }\n      price {\n        currencyCode\n        current { amount formatted }\n      }\n    }\n  }\n}`, vars: { code: "" } },
-    "GetProductByEAN": { type: "q", query: `query GetProductCodeFromEan($ean: String!) {\n  productByEan(ean: $ean) {\n    __typename\n    ... on Product { code }\n  }\n}`, vars: { ean: "" } },
-    "GetProductsByCodes": { type: "q", query: `query GetProductsByCodes($codes: [String!]!) {\n  products(codes: $codes) {\n    code description href image\n    price { currencyCode current { amount formatted } }\n  }\n}`, vars: { codes: [] } },
-  },
-  "Favorites": {
-    "GetFavoriteLists": { type: "q", query: `query GetFavoriteLists {\n  favoritesGetListsV2 {\n    maxProductsPerList\n    lists {\n      id name isDefault\n      lastModifiedDateTime createdAtDateTime\n    }\n  }\n}`, vars: {} },
-    "GetFavoriteListItems": { type: "q", query: `query GetItemsOnFavoriteList($listId: String!) {\n  favoritesGetList(id: $listId) {\n    items {\n      amount isStruckThrough\n      product {\n        code description href image\n        price { currencyCode current { amount formatted } }\n      }\n    }\n  }\n}`, vars: { listId: "" } },
-    "DeleteFavoriteList": { type: "m", query: `mutation DeleteFavoriteList($listId: String!) {\n  favoritesDeleteList(id: $listId) { success }\n}`, vars: { listId: "" } },
-    "ShareFavoriteList": { type: "m", query: `mutation ShareFavoriteList($listId: String!) {\n  shareFavoriteList(listId: $listId) { sharedFavoriteListId }\n}`, vars: { listId: "" } },
-  },
-  "Stores": {
-    "GetStores": { type: "q", query: `query GetStores($input: SearchInput) {\n  storeSearchV2(input: $input) {\n    id name\n    address {\n      street houseNumber houseNumberExtra\n      postalCode city\n    }\n  }\n}`, vars: { input: { query: "Assen" } } },
-    "GetStoreDetails": { type: "q", query: `query GetStoreDetails($id: ID!) {\n  storeDetails(id: $id) {\n    id name\n    address {\n      street houseNumber houseNumberExtra\n      postalCode city\n    }\n  }\n}`, vars: { id: "" } },
-    "GetPlaceSuggestions": { type: "q", query: `query GetPlaceSuggestions($query: String!) {\n  getPlaceSuggestions(query: $query) {\n    displayLines\n    geoLocation { lat long }\n  }\n}`, vars: { query: "" } },
-  },
-  "Content": {
-    "GetWeekdeals": { type: "q", query: `query GetWeekdeals($weekOffset: Int) {\n  weekdeals(weekOffset: $weekOffset) {\n    promotion { label startDate endDate }\n    nextPromotion { label }\n  }\n}`, vars: { weekOffset: 0 } },
-    "GetLeafletUrls": { type: "q", query: `query GetCmsLeafletUrls {\n  cmsLeafletUrls {\n    nextWeekdeals presents weekdeals\n  }\n}`, vars: {} },
-    "GetCategoryMenu": { type: "q", query: `query GetCategoryMenu {\n  categoryMenu {\n    featuredLinks { title imageUrl href }\n    categories {\n      id name path level imageUrl\n      subCategories {\n        id name path level imageUrl\n        subCategories { id name path level imageUrl }\n      }\n    }\n  }\n}`, vars: {} },
-  },
-  "Loyalty": {
-    "GetTickets": { type: "q", query: `query GetTickets($gameType: LoyaltyGamesGameType!) {\n  loyaltyGamesTickets(gameType: $gameType) {\n    tickets { __typename }\n  }\n}`, vars: { gameType: "" } },
-    "GetParticipateQuestion": { type: "q", query: `query GetLoyaltyGamesParticipateQuestion($gameType: LoyaltyGamesGameType!) {\n  loyaltyGamesParticipateQuestion(gameType: $gameType) {\n    id questionText\n    answers { id text }\n  }\n}`, vars: { gameType: "" } },
-  },
-};
+let QUERIES = {};
 
-// Build sidebar
-const sidebar = document.getElementById("sidebar");
-for (const [group, queries] of Object.entries(QUERIES)) {
-  const h3 = document.createElement("h3");
-  h3.textContent = group;
-  sidebar.appendChild(h3);
-  for (const [name, cfg] of Object.entries(queries)) {
-    const div = document.createElement("div");
-    div.className = "query-item";
-    div.innerHTML = `${name} <span class="badge ${cfg.type}">${cfg.type === "q" ? "Q" : "M"}</span>`;
-    div.onclick = () => selectQuery(name, cfg, div);
-    sidebar.appendChild(div);
+// Load query catalog from server (shared with action_api.queries)
+fetch("/api/queries").then(r => r.json()).then(catalog => {
+  QUERIES = catalog;
+  buildSidebar();
+});
+
+function buildSidebar() {
+  const sidebar = document.getElementById("sidebar");
+  sidebar.innerHTML = "";
+  for (const [group, queries] of Object.entries(QUERIES)) {
+    const h3 = document.createElement("h3");
+    h3.textContent = group;
+    sidebar.appendChild(h3);
+    for (const [name, cfg] of Object.entries(queries)) {
+      const div = document.createElement("div");
+      div.className = "query-item";
+      div.innerHTML = `${name} <span class="badge ${cfg.type}">${cfg.type === "q" ? "Q" : "M"}</span>`;
+      div.onclick = () => selectQuery(name, cfg, div);
+      sidebar.appendChild(div);
+    }
   }
 }
 
@@ -333,17 +297,63 @@ def index():
 
 @app.route("/api/login", methods=["POST"])
 def api_login():
-    from flask import session
     data = request.get_json()
     try:
         c = ActionClient()
         c.login(data["email"], data["password"])
         sid = os.urandom(16).hex()
-        session["sid"] = sid
+        flask_session["sid"] = sid
         _clients[sid] = c
         return jsonify({"ok": True})
     except Exception as e:
         return jsonify({"ok": False, "error": str(e)})
+
+
+@app.route("/api/queries")
+def api_queries():
+    """Serve query catalog from the queries module."""
+    catalog = {
+        "Auth": {
+            "Login": {"type": "m", "query": q.LOGIN, "vars": {"input": {"email": "", "password": ""}}},
+            "RefreshToken": {"type": "m", "query": q.REFRESH_TOKEN, "vars": {"input": {"refreshToken": ""}}},
+            "ForgotPassword": {"type": "m", "query": q.FORGOT_PASSWORD, "vars": {"email": ""}},
+            "ChangePassword": {"type": "m", "query": q.CHANGE_PASSWORD, "vars": {"currentPassword": "", "newPassword": ""}},
+        },
+        "Account": {
+            "GetCurrentUser": {"type": "q", "query": q.GET_CURRENT_USER, "vars": {}},
+            "GetPreferences": {"type": "q", "query": q.GET_FULL_ACCOUNT_PREFERENCES, "vars": {}},
+            "GetCustomerInterests": {"type": "q", "query": q.GET_CUSTOMER_INTERESTS, "vars": {}},
+        },
+        "Receipts": {
+            "GetReceipts": {"type": "q", "query": q.GET_RECEIPTS, "vars": {}},
+            "GetSingleReceipt": {"type": "q", "query": q.GET_SINGLE_RECEIPT, "vars": {"receiptId": ""}},
+        },
+        "Products": {
+            "ProductSearch": {"type": "q", "query": q.PRODUCT_SEARCH, "vars": {"input": {"searchTerm": "*", "sortBy": "PRICE_DESC"}}},
+            "GetProductByCode": {"type": "q", "query": q.GET_PRODUCT_BY_CODE, "vars": {"code": ""}},
+            "GetProductByEAN": {"type": "q", "query": q.GET_PRODUCT_BY_EAN, "vars": {"ean": ""}},
+            "GetProductsByCodes": {"type": "q", "query": q.GET_PRODUCTS_BY_CODES, "vars": {"codes": []}},
+        },
+        "Favorites": {
+            "GetFavoriteLists": {"type": "q", "query": q.GET_FAVORITE_LISTS, "vars": {}},
+            "GetFavoriteListItems": {"type": "q", "query": q.GET_ITEMS_ON_FAVORITE_LIST, "vars": {"listId": ""}},
+            "ShareFavoriteList": {"type": "m", "query": q.SHARE_FAVORITE_LIST, "vars": {"listId": ""}},
+        },
+        "Stores": {
+            "GetStores": {"type": "q", "query": q.GET_STORES, "vars": {"input": {"query": "Assen"}}},
+            "GetStoreDetails": {"type": "q", "query": q.GET_STORE_DETAILS, "vars": {"id": ""}},
+            "GetPlaceSuggestions": {"type": "q", "query": q.GET_PLACE_SUGGESTIONS, "vars": {"query": ""}},
+        },
+        "Content": {
+            "GetWeekdeals": {"type": "q", "query": q.GET_WEEKDEALS, "vars": {"weekOffset": 0}},
+            "GetLeafletUrls": {"type": "q", "query": q.GET_LEAFLET_URLS, "vars": {}},
+            "GetCategoryMenu": {"type": "q", "query": q.GET_CATEGORY_MENU, "vars": {}},
+        },
+        "Loyalty": {
+            "GetTickets": {"type": "q", "query": q.GET_TICKETS, "vars": {"gameType": ""}},
+        },
+    }
+    return jsonify(catalog)
 
 
 @app.route("/api/query", methods=["POST"])

@@ -10,8 +10,7 @@ client = ActionClient()
 client.login(email, password)
 
 # Search for stores
-results = client.search_stores("Assen")
-stores = results["storeSearchV2"]
+stores = client.search_stores("Assen")
 
 print(f"Stores near 'Assen':\n")
 for s in stores:

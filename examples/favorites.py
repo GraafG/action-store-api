@@ -11,8 +11,8 @@ client.login(email, password)
 
 # Get all favorite lists
 data = client.get_favorite_lists()
-lists = data["favoritesGetListsV2"]["lists"]
-max_items = data["favoritesGetListsV2"]["maxProductsPerList"]
+lists = data["lists"]
+max_items = data["maxProductsPerList"]
 
 print(f"Favorite lists (max {max_items} products per list):\n")
 
@@ -22,9 +22,7 @@ for lst in lists:
     print(f"     ID: {lst['id']}")
     print(f"     Modified: {lst['lastModifiedDateTime']}")
 
-    # Get items on this list
-    items_data = client.get_favorite_list_items(lst["id"])
-    items = items_data["favoritesGetList"]["items"]
+    items = client.get_favorite_list_items(lst["id"])
     print(f"     Items: {len(items)}")
     for item in items[:5]:
         p = item["product"]
