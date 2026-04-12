@@ -19,9 +19,7 @@ REFRESH_TOKEN = (
     "}"
 )
 
-FORGOT_PASSWORD = (
-    "mutation ForgotPassword($email: String!) {  forgotPassword(email: $email)}"
-)
+FORGOT_PASSWORD = "mutation ForgotPassword($email: String!) {  forgotPassword(email: $email)}"
 
 REGISTER_FULL_ACCOUNT = (
     "mutation RegisterFullAccount("
@@ -298,9 +296,7 @@ CHANGE_ITEMS_FOR_FAVORITE_LIST = (
 )
 
 DELETE_FAVORITE_LIST = (
-    "mutation DeleteFavoriteList($listId: String!) {"
-    "  favoritesDeleteList(id: $listId) { success }"
-    "}"
+    "mutation DeleteFavoriteList($listId: String!) {  favoritesDeleteList(id: $listId) { success }}"
 )
 
 SHARE_FAVORITE_LIST = (
@@ -372,9 +368,7 @@ GET_WEEKDEALS = (
     "}"
 )
 
-GET_LEAFLET_URLS = (
-    "query GetCmsLeafletUrls {  cmsLeafletUrls { nextWeekdeals presents weekdeals }}"
-)
+GET_LEAFLET_URLS = "query GetCmsLeafletUrls {  cmsLeafletUrls { nextWeekdeals presents weekdeals }}"
 
 GET_CATEGORY_MENU = (
     "query GetCategoryMenu {"
@@ -391,14 +385,10 @@ GET_CATEGORY_MENU = (
     "}"
 )
 
-GET_NEW_PRODUCTS_PAGE = (
-    "query GetNewProductsPage {  cmsNewPage { title content { __typename } }}"
-)
+GET_NEW_PRODUCTS_PAGE = "query GetNewProductsPage {  cmsNewPage { title content { __typename } }}"
 
 GET_ONBOARDING_TILES = (
-    "query GetOnboardingUspTiles {"
-    "  onboardingApp { tiles { title imageUrl animationUrl } }"
-    "}"
+    "query GetOnboardingUspTiles {  onboardingApp { tiles { title imageUrl animationUrl } }}"
 )
 
 # ─── Loyalty Games ───────────────────────────────────────────────────────────

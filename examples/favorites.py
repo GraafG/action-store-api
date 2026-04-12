@@ -1,6 +1,7 @@
 """Example: view and manage favorite lists."""
 
 import os
+
 from action_api import ActionClient
 
 email = os.environ.get("ACTION_EMAIL", "your@email.com")

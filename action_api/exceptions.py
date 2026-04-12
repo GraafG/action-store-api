@@ -33,9 +33,7 @@ class ActionGraphQLError(ActionAPIError):
 class ActionAuthError(ActionAPIError):
     """Authentication or authorization failure."""
 
-    def __init__(
-        self, message: str = "Authentication failed", errors: list | None = None
-    ):
+    def __init__(self, message: str = "Authentication failed", errors: list | None = None):
         super().__init__(message, errors=errors or [], status_code=401)
 
 

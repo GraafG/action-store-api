@@ -1,6 +1,7 @@
 """Example: search products and display results."""
 
 import os
+
 from action_api import ActionClient
 
 email = os.environ.get("ACTION_EMAIL", "your@email.com")

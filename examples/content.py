@@ -1,6 +1,7 @@
 """Example: get weekly deals and leaflet URLs."""
 
 import os
+
 from action_api import ActionClient
 
 email = os.environ.get("ACTION_EMAIL", "your@email.com")

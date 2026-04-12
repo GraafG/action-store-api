@@ -1,17 +1,18 @@
 """Tests for ActionClient and exception hierarchy."""
 
 import warnings
+from unittest.mock import MagicMock, patch
+
 import pytest
-from unittest.mock import patch, MagicMock
+
 from action_api import (
-    ActionClient,
     ActionAPIError,
     ActionAuthError,
+    ActionClient,
     ActionGraphQLError,
     ActionRateLimitError,
     ActionTransportError,
 )
-
 
 # ── Exception hierarchy ──────────────────────────────────────────────────────
 
@@ -24,9 +25,7 @@ class TestExceptionHierarchy:
         assert issubclass(ActionTransportError, ActionAPIError)
 
     def test_graphql_error_message(self):
-        err = ActionGraphQLError(
-            [{"message": "Field not found"}, {"message": "Bad input"}]
-        )
+        err = ActionGraphQLError([{"message": "Field not found"}, {"message": "Bad input"}])
         assert "Field not found" in str(err)
         assert "Bad input" in str(err)
         assert len(err.errors) == 2
@@ -132,9 +131,7 @@ class TestExecute:
     def test_graphql_errors_raise(self, MockSession):
         session = MockSession.return_value
         session.headers = {}
-        session.post.return_value = self._mock_response(
-            200, {"errors": [{"message": "Not found"}]}
-        )
+        session.post.return_value = self._mock_response(200, {"errors": [{"message": "Not found"}]})
         c = ActionClient()
         with pytest.raises(ActionGraphQLError, match="Not found"):
             c._execute("query { bad }")
@@ -256,9 +253,7 @@ class TestReturnTypes:
         assert result == {"id": "1"}
 
     def test_get_favorite_lists_unwraps(self):
-        c = self._client_with_mock(
-            {"favoritesGetListsV2": {"lists": [], "maxProductsPerList": 50}}
-        )
+        c = self._client_with_mock({"favoritesGetListsV2": {"lists": [], "maxProductsPerList": 50}})
         result = c.get_favorite_lists()
         assert "lists" in result
         assert "maxProductsPerList" in result
@@ -269,9 +264,7 @@ class TestReturnTypes:
         assert isinstance(result, list)
 
     def test_share_favorite_list_returns_id(self):
-        c = self._client_with_mock(
-            {"shareFavoriteList": {"sharedFavoriteListId": "abc"}}
-        )
+        c = self._client_with_mock({"shareFavoriteList": {"sharedFavoriteListId": "abc"}})
         result = c.share_favorite_list("id")
         assert result == "abc"
 
@@ -291,9 +284,7 @@ class TestReturnTypes:
         assert "categories" in result
 
     def test_get_preferences_unwraps(self):
-        c = self._client_with_mock(
-            {"fullAccountPreferences": {"promoNewsletterOptIn": True}}
-        )
+        c = self._client_with_mock({"fullAccountPreferences": {"promoNewsletterOptIn": True}})
         result = c.get_preferences()
         assert result == {"promoNewsletterOptIn": True}
 

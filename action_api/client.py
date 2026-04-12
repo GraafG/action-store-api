@@ -2,6 +2,7 @@
 
 import time
 import warnings
+
 import requests
 
 from .exceptions import (
@@ -81,8 +82,7 @@ class ActionClient:
     ):
         if locale not in SUPPORTED_LOCALES:
             warnings.warn(
-                f"Unknown locale '{locale}'. "
-                f"Known locales: {', '.join(SUPPORTED_LOCALES)}",
+                f"Unknown locale '{locale}'. Known locales: {', '.join(SUPPORTED_LOCALES)}",
                 stacklevel=2,
             )
         self.api_url = api_url
@@ -282,18 +282,14 @@ class ActionClient:
         """Get personal interests and living preferences."""
         from . import queries as q
 
-        data = self._execute(
-            q.GET_CUSTOMER_INTERESTS, operation_name="GetCustomerInterests"
-        )
+        data = self._execute(q.GET_CUSTOMER_INTERESTS, operation_name="GetCustomerInterests")
         return data["customerInterests"]
 
     def save_customer_interests(self, items: list) -> dict:
         """Update personal interests."""
         from . import queries as q
 
-        return self._execute(
-            q.SAVE_CUSTOMER_INTERESTS, {"items": items}, "SaveCustomerInterests"
-        )
+        return self._execute(q.SAVE_CUSTOMER_INTERESTS, {"items": items}, "SaveCustomerInterests")
 
     # ─── Receipts ────────────────────────────────────────────────────────
 
@@ -335,9 +331,7 @@ class ActionClient:
         """Get full receipt details including products and VAT breakdown."""
         from . import queries as q
 
-        data = self._execute(
-            q.GET_SINGLE_RECEIPT, {"receiptId": receipt_id}, "GetSingleReceipt"
-        )
+        data = self._execute(q.GET_SINGLE_RECEIPT, {"receiptId": receipt_id}, "GetSingleReceipt")
         return data["receipt"]
 
     # ─── Products ────────────────────────────────────────────────────────
@@ -388,27 +382,21 @@ class ActionClient:
         """Get product details by article code."""
         from . import queries as q
 
-        data = self._execute(
-            q.GET_PRODUCT_BY_CODE, {"code": code}, "GetProductDetailsByCode"
-        )
+        data = self._execute(q.GET_PRODUCT_BY_CODE, {"code": code}, "GetProductDetailsByCode")
         return data["product"]
 
     def get_product_by_ean(self, ean: str) -> dict:
         """Lookup product by EAN barcode."""
         from . import queries as q
 
-        data = self._execute(
-            q.GET_PRODUCT_BY_EAN, {"ean": ean}, "GetProductCodeFromEan"
-        )
+        data = self._execute(q.GET_PRODUCT_BY_EAN, {"ean": ean}, "GetProductCodeFromEan")
         return data["productByEan"]
 
     def get_products_by_codes(self, codes: list[str]) -> list[dict]:
         """Batch lookup products by codes."""
         from . import queries as q
 
-        data = self._execute(
-            q.GET_PRODUCTS_BY_CODES, {"codes": codes}, "GetProductsByCodes"
-        )
+        data = self._execute(q.GET_PRODUCTS_BY_CODES, {"codes": codes}, "GetProductsByCodes")
         return data["products"]
 
     def get_related_products(self, product_code: str) -> list[dict]:
@@ -470,17 +458,15 @@ class ActionClient:
         """Delete a favorite list."""
         from . import queries as q
 
-        return self._execute(
-            q.DELETE_FAVORITE_LIST, {"listId": list_id}, "DeleteFavoriteList"
-        )["favoritesDeleteList"]
+        return self._execute(q.DELETE_FAVORITE_LIST, {"listId": list_id}, "DeleteFavoriteList")[
+            "favoritesDeleteList"
+        ]
 
     def share_favorite_list(self, list_id: str) -> str:
         """Share a favorite list. Returns the shared list ID."""
         from . import queries as q
 
-        data = self._execute(
-            q.SHARE_FAVORITE_LIST, {"listId": list_id}, "ShareFavoriteList"
-        )
+        data = self._execute(q.SHARE_FAVORITE_LIST, {"listId": list_id}, "ShareFavoriteList")
         return data["shareFavoriteList"]["sharedFavoriteListId"]
 
     # ─── Stores ──────────────────────────────────────────────────────────
@@ -506,9 +492,7 @@ class ActionClient:
         """Autocomplete place search. Returns list of suggestions."""
         from . import queries as q
 
-        data = self._execute(
-            q.GET_PLACE_SUGGESTIONS, {"query": query}, "GetPlaceSuggestions"
-        )
+        data = self._execute(q.GET_PLACE_SUGGESTIONS, {"query": query}, "GetPlaceSuggestions")
         return data["getPlaceSuggestions"]
 
     # ─── Content ─────────────────────────────────────────────────────────
@@ -517,9 +501,7 @@ class ActionClient:
         """Get weekly deals. Use week_offset=1 for next week."""
         from . import queries as q
 
-        data = self._execute(
-            q.GET_WEEKDEALS, {"weekOffset": week_offset}, "GetWeekdeals"
-        )
+        data = self._execute(q.GET_WEEKDEALS, {"weekOffset": week_offset}, "GetWeekdeals")
         return data["weekdeals"]
 
     def get_leaflet_urls(self) -> dict:
@@ -545,9 +527,7 @@ class ActionClient:
         """Get new products page content."""
         from . import queries as q
 
-        return self._execute(
-            q.GET_NEW_PRODUCTS_PAGE, operation_name="GetNewProductsPage"
-        )
+        return self._execute(q.GET_NEW_PRODUCTS_PAGE, operation_name="GetNewProductsPage")
 
     # ─── Loyalty Games ───────────────────────────────────────────────────
 
@@ -586,26 +566,20 @@ class ActionClient:
         """Register device for push notifications."""
         from . import queries as q
 
-        return self._execute(
-            q.REGISTER_DEVICE, {"deviceToken": device_token}, "RegisterDevice"
-        )
+        return self._execute(q.REGISTER_DEVICE, {"deviceToken": device_token}, "RegisterDevice")
 
     def get_subscriptions(self, device_token: str) -> list[dict]:
         """Get current notification subscriptions."""
         from . import queries as q
 
-        data = self._execute(
-            q.GET_SUBSCRIPTIONS, {"deviceToken": device_token}, "GetSubscriptions"
-        )
+        data = self._execute(q.GET_SUBSCRIPTIONS, {"deviceToken": device_token}, "GetSubscriptions")
         return data["notificationsSubscriptions"]["subscriptions"]
 
     def subscribe(self, name: str, device_token: str) -> dict:
         """Subscribe to a notification topic."""
         from . import queries as q
 
-        return self._execute(
-            q.SUBSCRIBE, {"name": name, "deviceToken": device_token}, "Subscribe"
-        )
+        return self._execute(q.SUBSCRIBE, {"name": name, "deviceToken": device_token}, "Subscribe")
 
     def unsubscribe(self, name: str, device_token: str) -> dict:
         """Unsubscribe from a notification topic."""

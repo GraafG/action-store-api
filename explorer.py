@@ -6,7 +6,9 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
-from flask import Flask, request, jsonify, session as flask_session
+from flask import Flask, jsonify, request
+from flask import session as flask_session
+
 from action_api import ActionClient
 from action_api import queries as q
 
